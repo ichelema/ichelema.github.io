@@ -12,4 +12,4 @@ Update the articles in index.html to change project text and links. Keep each ar
 
 Press / to open the command palette and type help. No operating system commands are executed.
 
-The terrain illustration is drawn in site.js. GitHub Pages serves the root of main. Project documentation lives in its own repositories.
+The six procedural illustrations are drawn in site.js. Regenerate shuffles the subjects and varies the geometry using a fresh seed. GitHub Pages serves the root of main. Project documentation lives in its own repositories.
