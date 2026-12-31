@@ -90,21 +90,26 @@ function landscape(seed) {
   ctx.setTransform(2,0,0,2,0,0);
   ctx.clearRect(0,0,550,440);
   const sky = ctx.createRadialGradient(340,180,4,340,180,255);
-  sky.addColorStop(0,'#493122'); sky.addColorStop(1,'#0e111000');
+  sky.addColorStop(0,'#384b76'); sky.addColorStop(1,'#19233000');
   ctx.fillStyle = sky;ctx.fillRect(0,0,550,440);
   for(let i=0;i<420;i++){
     const x=rnd()*550,y=rnd()*260,s=rnd()**5*1.6+.45;
-    ctx.fillStyle='rgba(215,237,197,'+(.18+rnd()*.65)+')';ctx.fillRect(x,y,s,s);
+    ctx.fillStyle='rgba(201,222,255,'+(.18+rnd()*.65)+')';ctx.fillRect(x,y,s,s);
     if(i%36===0){ctx.fillRect(x-3,y,7,1);ctx.fillRect(x,y-3,1,7);}
   }
   ctx.save();
   ctx.beginPath();ctx.arc(338,146,101,0,2*PI);ctx.clip();
   const sun=ctx.createLinearGradient(0,45,0,242);
-  sun.addColorStop(0,'#ffd3a0');sun.addColorStop(.55,'#ff935e');sun.addColorStop(1,'#df5426');
+  sun.addColorStop(0,'#deefff');sun.addColorStop(.55,'#93b8f1');sun.addColorStop(1,'#9d79d6');
   ctx.fillStyle=sun;
   for(let y=44;y<248;y+=5) ctx.fillRect(225,y,224,5-Math.max(0,y-90)*.023);
   ctx.restore();
   const phase=rnd()*2, bump=n=>exp(-n*n);
+  const wire=ctx.createLinearGradient(0,142,0,410);
+  wire.addColorStop(0,'#a1d4ff');
+  wire.addColorStop(.42,'#63cdcf');
+  wire.addColorStop(.8,'#719cd6');
+  wire.addColorStop(1,'#39506d');
   for(let i=0;i<84;i++){
     const z=i/83;
     ctx.beginPath();ctx.moveTo(-2,445);
@@ -117,15 +122,15 @@ function landscape(seed) {
       const y=222+z*206-h+n*(1.4-z)*(.45+h/95)+sin(u*9-z*5)*13;
       ctx.lineTo(x,y);
     }
-    ctx.lineTo(554,445);ctx.fillStyle='#0e1110';ctx.fill();
-    ctx.strokeStyle='rgba(173,246,139,'+(.3+.59*bump((z-.4)/.37))+')';
-    ctx.lineWidth=.85;ctx.stroke();
+    ctx.lineTo(554,445);ctx.fillStyle='#192330';ctx.fill();
+    ctx.strokeStyle=wire;ctx.globalAlpha=.42+.55*bump((z-.4)/.37);
+    ctx.lineWidth=.9;ctx.stroke();ctx.globalAlpha=1;
   }
   const fade=ctx.createLinearGradient(0,0,550,0);
-  fade.addColorStop(0,'#0e1110');fade.addColorStop(.12,'#0e111000');fade.addColorStop(.9,'#0e111000');fade.addColorStop(1,'#0e1110');
+  fade.addColorStop(0,'#192330');fade.addColorStop(.12,'#19233000');fade.addColorStop(.9,'#19233000');fade.addColorStop(1,'#192330');
   ctx.fillStyle=fade;ctx.fillRect(0,0,550,445);
   const base=ctx.createLinearGradient(0,370,0,440);
-  base.addColorStop(0,'#0e111000');base.addColorStop(1,'#0e1110');
+  base.addColorStop(0,'#19233000');base.addColorStop(1,'#192330');
   ctx.fillStyle=base;ctx.fillRect(0,370,550,70);
 }
 if(ctx) {
