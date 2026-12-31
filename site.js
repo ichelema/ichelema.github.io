@@ -66,7 +66,7 @@ $('form').onsubmit = e => {
   const project = projects.find(p => p.dataset.name === arg);
   if (cmd === 'help') print('ls                  List projects\ninspect NAME        Read a summary\nopen NAME           Jump to the project\ndemo NAME           Show the main link\nabout / contributions / whoami / clear / exit\nTab completes names. ↑ ↓ recall commands.');
   else if (cmd === 'ls') print(names.join('  '));
-  else if (cmd === 'whoami') print('Michele Boscolo · @ichelema','https://github.com/ichelema');
+  else if (cmd === 'whoami') print('@ichelema','https://github.com/ichelema');
   else if (cmd === 'clear') log.textContent = '';
   else if (cmd === 'exit') shell.close();
   else if (['about','contributions'].includes(cmd)) go(cmd);

@@ -1,4 +1,4 @@
-# Michele Boscolo · [ichelema.github.io](https://ichelema.github.io/)
+# ichelema · [ichelema.github.io](https://ichelema.github.io/)
 
 Personal site and selected open source work. Plain HTML, CSS and JavaScript. No build step, analytics or remote scripts.
 
