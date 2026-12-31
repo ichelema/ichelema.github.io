@@ -1,0 +1,135 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const projects = [...document.querySelectorAll('article')];
+const filters = $('#filters');
+filters.hidden = false;
+function selectGroup(name) {
+  for (const b of filters.children) b.setAttribute('aria-pressed', b.textContent === name);
+  for (const p of projects) p.hidden = !(name === 'All' || p.dataset.group === name || (name === 'Ruby' && p.querySelector('small').textContent.includes('Ruby')));
+}
+for (const b of filters.children) b.onclick = () => selectGroup(b.textContent);
+function revealProject() {
+  const target = projects.find(p => '#' + p.id === location.hash);
+  if (target && target.hidden) { selectGroup('All'); target.scrollIntoView(); }
+}
+window.addEventListener('hashchange', revealProject);
+$('aside a').addEventListener('click', () => selectGroup('All'));
+
+// This command palette accepts only local navigation and curated links.
+const shell = $('dialog'), input = $('#command'), log = $('#log');
+const historyItems = [];
+let pointer = 0;
+const names = projects.map(p => p.dataset.name);
+const commands = ['help','ls','whoami','clear','exit','about','contributions','inspect','open','demo'];
+function print(text, href) {
+  const line = document.createElement(href ? 'a' : 'span');
+  line.textContent = text;
+  if (href) line.href = href;
+  log.append('\n', line);
+  log.scrollTop = log.scrollHeight;
+}
+function go(id) {
+  shell.close();
+  selectGroup('All');
+  location.hash = id;
+  document.getElementById(id).scrollIntoView();
+}
+$('#launch').hidden = false;
+$('#launch').onclick = () => { shell.showModal(); input.focus(); };
+$('#close').onclick = () => shell.close();
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !shell.open && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault(); $('#launch').click();
+  }
+});
+input.onkeydown = e => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    pointer = Math.max(0, Math.min(historyItems.length,pointer + (e.key === 'ArrowUp' ? -1 : 1)));
+    input.value = historyItems[pointer] || '';
+  }
+  if (e.key === 'Tab' && !e.shiftKey && input.value) {
+    const parts = input.value.toLowerCase().split(/\s+/);
+    const matches = (parts.length === 1 ? commands : names).filter(n => n.startsWith(parts.at(-1)));
+    if (matches.length === 1 && parts.at(-1) !== matches[0]) {
+      e.preventDefault(); parts[parts.length-1] = matches[0]; input.value = parts.join(' ');
+    }
+  }
+};
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const raw = input.value.trim().toLowerCase();
+  if (!raw) return;
+  input.value = ''; historyItems.push(raw); pointer = historyItems.length;
+  print('~ $ ' + raw);
+  const [cmd,arg] = raw.split(/\s+/);
+  const project = projects.find(p => p.dataset.name === arg);
+  if (cmd === 'help') print('ls                  List projects\ninspect NAME        Read a summary\nopen NAME           Jump to the project\ndemo NAME           Show the main link\nabout / contributions / whoami / clear / exit\nTab completes names. ↑ ↓ recall commands.');
+  else if (cmd === 'ls') print(names.join('  '));
+  else if (cmd === 'whoami') print('Michele Boscolo · @ichelema','https://github.com/ichelema');
+  else if (cmd === 'clear') log.textContent = '';
+  else if (cmd === 'exit') shell.close();
+  else if (['about','contributions'].includes(cmd)) go(cmd);
+  else if (!['inspect','open','demo'].includes(cmd)) print('Unknown command. Try help.');
+  else if (!project) print('Choose a project: ' + names.join(', '));
+  else if (cmd === 'open') go(project.id);
+  else {
+    if (cmd === 'inspect') print(project.querySelector('p').textContent);
+    const a = project.querySelector('.links a');
+    print(a.textContent, a.href);
+  }
+};
+print('Projects: ' + names.join('  '));
+print('Try: inspect ratacharm');
+
+// Render a seeded contour landscape once, without an animation loop.
+const ctx = $('canvas').getContext('2d');
+function landscape(seed) {
+  const rnd = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296);
+  const {sin,cos,exp,PI} = Math;
+  ctx.setTransform(2,0,0,2,0,0);
+  ctx.clearRect(0,0,550,440);
+  const sky = ctx.createRadialGradient(340,180,4,340,180,255);
+  sky.addColorStop(0,'#493122'); sky.addColorStop(1,'#0e111000');
+  ctx.fillStyle = sky;ctx.fillRect(0,0,550,440);
+  for(let i=0;i<420;i++){
+    const x=rnd()*550,y=rnd()*260,s=rnd()**5*1.6+.45;
+    ctx.fillStyle='rgba(215,237,197,'+(.18+rnd()*.65)+')';ctx.fillRect(x,y,s,s);
+    if(i%36===0){ctx.fillRect(x-3,y,7,1);ctx.fillRect(x,y-3,1,7);}
+  }
+  ctx.save();
+  ctx.beginPath();ctx.arc(338,146,101,0,2*PI);ctx.clip();
+  const sun=ctx.createLinearGradient(0,45,0,242);
+  sun.addColorStop(0,'#ffd3a0');sun.addColorStop(.55,'#ff935e');sun.addColorStop(1,'#df5426');
+  ctx.fillStyle=sun;
+  for(let y=44;y<248;y+=5) ctx.fillRect(225,y,224,5-Math.max(0,y-90)*.023);
+  ctx.restore();
+  const phase=rnd()*2, bump=n=>exp(-n*n);
+  for(let i=0;i<84;i++){
+    const z=i/83;
+    ctx.beginPath();ctx.moveTo(-2,445);
+    for(let x=-2;x<=554;x+=2){
+      const u=x/550;
+      const h=102*bump((u-.29-.12*z)/.157)*bump((z-.25)/.29)
+        +90*bump((u-.86+.2*z)/.19)*bump((z-.41)/.31)
+        +43*bump((u-.52)/.36)*bump((z-.7)/.24);
+      const n=sin(u*19+z*6+phase)*12+cos(u*33-z*9)*7+sin(62*u+z*15)*4+sin(u*140+z*22)*2+sin(x*.76+z*13)*.75;
+      const y=222+z*206-h+n*(1.4-z)*(.45+h/95)+sin(u*9-z*5)*13;
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(554,445);ctx.fillStyle='#0e1110';ctx.fill();
+    ctx.strokeStyle='rgba(173,246,139,'+(.3+.59*bump((z-.4)/.37))+')';
+    ctx.lineWidth=.85;ctx.stroke();
+  }
+  const fade=ctx.createLinearGradient(0,0,550,0);
+  fade.addColorStop(0,'#0e1110');fade.addColorStop(.12,'#0e111000');fade.addColorStop(.9,'#0e111000');fade.addColorStop(1,'#0e1110');
+  ctx.fillStyle=fade;ctx.fillRect(0,0,550,445);
+  const base=ctx.createLinearGradient(0,370,0,440);
+  base.addColorStop(0,'#0e111000');base.addColorStop(1,'#0e1110');
+  ctx.fillStyle=base;ctx.fillRect(0,370,550,70);
+}
+if(ctx) {
+  landscape(1979);
+  $('#redraw').hidden=false;
+  $('#redraw').onclick=()=>landscape(Math.random()*4294967296);
+}
